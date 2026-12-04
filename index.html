@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Предсказания — главная</title>
+    <meta name="description" content="Предсказания — Таро, астрология и ритуалы. Личный астрологический профиль и совет по вашему запросу.">
+    <meta name="page-name" content="Главная">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="tarot.css">
+    <link rel="stylesheet" href="effects.css">
+    <style>
+        :root {
+            --bg: #0d0f1a;
+            --card: #1a1d2e;
+            --accent: #c9a96e;
+            --text: #e8e6e1;
+            --muted: #8a8f9e;
+            --input-bg: #22263a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Georgia', serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        header, nav, main, footer { position: relative; z-index: 1; }
+
+        header {
+            text-align: center;
+            padding: 3.5rem 1rem 1.5rem;
+        }
+        .brand {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+            animation: rise 0.9s cubic-bezier(.2,.7,.3,1) both;
+        }
+        .brand-halo {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 270px;
+            height: 270px;
+            margin: -135px 0 0 -135px;
+            border-radius: 50%;
+            background: radial-gradient(circle,
+                rgba(201,169,110,0.30),
+                rgba(86,150,255,0.16) 42%,
+                transparent 70%);
+            filter: blur(14px);
+            pointer-events: none;
+            animation: haloPulse 7s ease-in-out infinite;
+        }
+        .brand img {
+            position: relative;
+            z-index: 1;
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            background: #0f1220;
+            box-shadow: 0 0 0 1px rgba(201,169,110,0.4),
+                        0 0 34px rgba(201,169,110,0.45),
+                        0 0 90px rgba(86,150,255,0.28);
+            animation: brandFloat 7s ease-in-out infinite;
+        }
+        @keyframes brandFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px); }
+        }
+        @keyframes haloPulse {
+            0%, 100% { opacity: 0.65; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.09); }
+        }
+        .brand-name {
+            font-size: clamp(1.65rem, 5.2vw, 2.5rem);
+            letter-spacing: 0.34em;
+            text-transform: uppercase;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+            padding-left: 0.34em;
+            background: linear-gradient(180deg, #fdf4dd 0%, #e8d3a1 38%, #c9a96e 62%, #8f7440 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 26px rgba(201,169,110,0.35));
+            animation: rise 0.9s 0.06s cubic-bezier(.2,.7,.3,1) both;
+        }
+        .ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            color: var(--accent);
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-bottom: 1.4rem;
+            animation: rise 0.9s 0.12s cubic-bezier(.2,.7,.3,1) both;
+        }
+        .ornament span {
+            display: block;
+            width: 72px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(201,169,110,0.75));
+        }
+        .ornament span:last-child {
+            background: linear-gradient(270deg, transparent, rgba(201,169,110,0.75));
+        }
+        h1 {
+            font-size: clamp(2rem, 6vw, 3rem);
+            line-height: 1.22;
+            letter-spacing: 0.02em;
+            margin-bottom: 1.1rem;
+            text-shadow: 0 0 40px rgba(201,169,110,0.18);
+            animation: rise 0.7s 0.08s cubic-bezier(.2,.7,.3,1) both;
+        }
+        h1 em {
+            font-style: normal;
+            color: var(--accent);
+        }
+        .lead {
+            max-width: 560px;
+            margin: 0 auto 2rem;
+            color: var(--muted);
+            font-size: 1.05rem;
+            animation: rise 0.7s 0.16s cubic-bezier(.2,.7,.3,1) both;
+        }
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0 1rem 1rem;
+            flex-wrap: wrap;
+            animation: rise 0.7s 0.2s cubic-bezier(.2,.7,.3,1) both;
+        }
+        nav a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            padding: 0.45rem 1.1rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s;
+        }
+        nav a:hover {
+            color: var(--text);
+            background: #1a1d2e;
+            border-color: #33384e;
+            transform: translateY(-1px);
+        }
+        nav a.active {
+            color: #1a1d2e;
+            background: var(--accent);
+            font-weight: bold;
+        }
+
+        main { max-width: 960px; margin: 1.5rem auto 0; padding: 0 1rem; }
+
+        .cta-row {
+            text-align: center;
+            margin: 0.5rem 0 3.5rem;
+            animation: rise 0.7s 0.28s cubic-bezier(.2,.7,.3,1) both;
+        }
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #1a1d2e;
+            padding: 0.85rem 2rem;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(201,169,110,0.22);
+            transition: transform 0.2s cubic-bezier(.2,.7,.3,1), box-shadow 0.2s, opacity 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(201,169,110,0.32);
+        }
+        .btn.ghost {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid #3a3f57;
+            box-shadow: none;
+            margin-left: 0.6rem;
+        }
+        .btn.ghost:hover { background: #1a1d2e; box-shadow: none; }
+
+        .section-title {
+            font-size: 1.35rem;
+            color: var(--accent);
+            margin-bottom: 1.2rem;
+            text-align: center;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 3.5rem;
+        }
+        .feature {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.6rem 1.3rem;
+            border: 1px solid #262a3d;
+            transition: transform 0.25s cubic-bezier(.2,.7,.3,1), border-color 0.25s, box-shadow 0.25s;
+        }
+        .feature:hover {
+            transform: translateY(-5px);
+            border-color: #3f4560;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+        }
+        .feature .icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #23273a;
+            color: var(--accent);
+            font-size: 1.3rem;
+            margin-bottom: 0.9rem;
+        }
+        .feature h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.4rem;
+        }
+        .feature p {
+            color: var(--muted);
+            font-size: 0.93rem;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 3.5rem;
+        }
+        .step {
+            background: #161927;
+            border-radius: 14px;
+            padding: 1.4rem 1.2rem;
+            border-left: 2px solid var(--accent);
+            transition: background 0.2s;
+        }
+        .step:hover { background: #1c2032; }
+        .step .num {
+            color: var(--accent);
+            font-size: 0.85rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+        .step p { margin-top: 0.35rem; color: var(--muted); font-size: 0.93rem; }
+
+        .quote {
+            background: linear-gradient(135deg, #1b1f30, #141726);
+            border-radius: 18px;
+            padding: 2rem 1.6rem;
+            text-align: center;
+            border: 1px solid #262a3d;
+            margin-bottom: 3rem;
+        }
+        .quote p {
+            font-size: 1.15rem;
+            font-style: italic;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+        #dailyQuote {
+            animation: quoteIn 0.9s cubic-bezier(.2,.7,.3,1) both;
+        }
+        @keyframes quoteIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .quote span {
+            display: block;
+            margin-top: 0.9rem;
+            color: var(--accent);
+            font-size: 0.85rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2.5rem 1rem 3rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+            border-top: 1px solid #202334;
+            margin-top: 1rem;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.9rem; }
+            .brand img { width: 84px; height: 84px; }
+            .brand-halo { width: 200px; height: 200px; margin: -100px 0 0 -100px; }
+            .brand-name { letter-spacing: 0.22em; padding-left: 0.22em; }
+            .ornament span { width: 46px; }
+            .btn.ghost { margin-left: 0; margin-top: 0.6rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="brand-halo" aria-hidden="true"></div>
+            <img src="favicon.svg" alt="Логотип — глаз со слезами">
+        </div>
+        <div class="brand-name">Предсказания</div>
+        <div class="ornament" aria-hidden="true"><span></span>✦<span></span></div>
+        <h1>Звёзды знают больше,<br><em>чем кажется</em></h1>
+        <p class="lead">
+            Таро, астрология и ритуалы — собранные в одном месте.
+            Расскажите о себе и задайте вопрос: ответ будет опираться на вашу дату рождения и знак.
+        </p>
+    </header>
+
+    <main>
+        <div class="cta-row">
+            <a href="predskazaniya.html" class="btn">✦ Получить предсказание ✦</a>
+            <a href="#how" class="btn ghost">Как это работает</a>
+        </div>
+
+        <h2 class="section-title">Что внутри</h2>
+        <div class="features">
+            <div class="feature">
+                <div class="icon">☾</div>
+                <h3>Таро</h3>
+                <p>Двадцать два Старших Аркана с толкованием и карта дня — одним нажатием.</p>
+            </div>
+            <div class="feature">
+                <div class="icon">✧</div>
+                <h3>Астрология</h3>
+                <p>Профиль по дате рождения: солнечный знак, лунный знак, асцендент.</p>
+            </div>
+            <div class="feature">
+                <div class="icon">✦</div>
+                <h3>Ритуалы</h3>
+                <p>Простые практики на новолуние и полнолуние — намерение и отпускание.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="how">Как это работает</h2>
+        <div class="steps">
+            <div class="step">
+                <div class="num">Шаг 01</div>
+                <p>Выберите дату рождения в календаре и укажите знак зодиака.</p>
+            </div>
+            <div class="step">
+                <div class="num">Шаг 02</div>
+                <p>Напишите запрос — о работе, отношениях, переезде или решении.</p>
+            </div>
+            <div class="step">
+                <div class="num">Шаг 03</div>
+                <p>Получите совет, собранный по вашему профилю, фазе луны и карте.</p>
+            </div>
+        </div>
+
+        <div class="quote">
+            <p id="dailyQuote">«Звёзды склоняют, но не обязывают.»</p>
+            <span>Предсказания</span>
+        </div>
+    </main>
+
+    <footer>
+        <p>Для размышления и самопознания. Не медицинская, юридическая или финансовая рекомендация.</p>
+        <p style="margin-top:0.5rem;"><a href="predskazaniya.html">Перейти к предсказаниям →</a></p>
+    </footer>
+    <script src="magic.js" defer></script>
+    <script src="tarot.js" defer></script>
+    <script src="effects.js" defer></script>
+    <script src="quotes.js" defer></script>
+</body>
+</html>
