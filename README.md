@@ -1,0 +1,1 @@
+# predskazania_
