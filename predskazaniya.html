@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Предсказания</title>
+    <meta name="description" content="Предсказания — астрологический профиль, запрос и персональный совет.">
+    <meta name="page-name" content="Предсказания">
+    <link rel="canonical" href="predskazaniya.html">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="tarot.css">
+    <link rel="stylesheet" href="effects.css">
+    <style>
+        :root {
+            --bg: #0d0f1a;
+            --card: #1a1d2e;
+            --accent: #c9a96e;
+            --text: #e8e6e1;
+            --muted: #8a8f9e;
+            --input-bg: #22263a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Georgia', serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height:100vh;
+        }
+        header {
+            text-align: center;
+            padding: 3rem 1rem 1rem;
+            border-bottom: 1px solid #2a2d3e;
+        }
+        h1 { font-size:2rem; letter-spacing: 0.05em; color: var(--accent); }
+        nav {
+            display: flex;
+            justify-content: center;
+            gap:1.5rem;
+            padding: 1rem;
+            flex-wrap: wrap;
+        }
+        nav a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+        nav a:hover { color: var(--accent); }
+        nav a.active { color: var(--accent); border-bottom: 1px solid var(--accent); }
+        .back-home {
+            display: block;
+            width: max-content;
+            margin: 0.9rem auto 1.2rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 0.45rem 1.1rem;
+            border: 1px solid #33384e;
+            border-radius: 999px;
+            background: rgba(34, 38, 58, 0.6);
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        }
+        .back-home:hover {
+            background: #2a2d3e;
+            border-color: #4a4f6e;
+            transform: translateY(-1px);
+        }
+        main { max-width:820px; margin: 2rem auto; padding: 0 1rem; }
+        section { margin-bottom:2.5rem; }
+        h2 { color: var(--accent); margin-bottom: 1rem; font-size:1.4rem; }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding:1.5rem;
+            margin-bottom:1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        label { display: block; margin:1rem 00.4rem; color: var(--muted); font-size:0.95rem; }
+        input, select {
+            width:100%;
+            padding:0.7rem;
+            background: var(--input-bg);
+            border: 1px solid #33384e;
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #1a1d2e;
+            padding:0.7rem 1.4rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 1rem;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+        .btn:hover { opacity:0.9; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .result-box {
+            margin-top:1.5rem;
+            padding:1.2rem;
+            background: #20243a;
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            white-space: pre-wrap;
+            display: none;
+        }
+        .profile-pill {
+            display: inline-block;
+            background: #2a2d3e;
+            color: var(--accent);
+            padding:0.3rem0.8rem;
+            border-radius: 20px;
+            margin:0.3rem0.3rem 0 0;
+            font-size:0.85rem;
+        }
+        .loader { display: none; text-align: center; color: var(--muted); margin: 1rem 0; }
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--muted);
+            border-top: 1px solid #2a2d3e;
+            margin-top: 2rem;
+        }
+
+        /* Windows 11 calendar — фигуры, не текст */
+        .win-calendar {
+            background: var(--input-bg);
+            border: 1px solid #33384e;
+            border-radius: 16px;
+            padding:0.9rem;
+            margin-top:0.5rem;
+            max-width: 340px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+            animation: calIn0.3s cubic-bezier(.2,.7,.3,1);
+        }
+        @keyframes calIn {
+            from { opacity:0; transform: translateY(8px) scale(0.97); }
+            to { opacity:1; transform: translateY(0) scale(1); }
+        }
+        .cal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom:0.7rem;
+        }
+        .cal-title {
+            background: #2a2d3e;
+            color: var(--accent);
+            font-weight: bold;
+            font-size:0.95rem;
+            padding:0.35rem0.9rem;
+            border-radius:999px;
+            letter-spacing:0.02em;
+            cursor: pointer;
+            user-select: none;
+            transition: background0.18s, transform0.15s;
+        }
+        .cal-title:hover { background: #33384e; transform: translateY(-1px); }
+        .cal-nav {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size:1.3rem;
+            cursor: pointer;
+            width:2.2rem;
+            height:2.2rem;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: background0.18s, transform0.18s;
+        }
+        .cal-nav:hover { background: #2a2d3e; transform: scale(1.12); }
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom:0.5rem;
+        }
+        .cal-weekdays span {
+            text-align: center;
+            font-size:0.7rem;
+            color: var(--muted);
+            padding:0.35rem 0;
+            border-radius: 6px;
+        }
+        .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-day {
+            position: relative;
+            text-align: center;
+            padding:0.5rem 0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size:0.88rem;
+            color: var(--text);
+            background: transparent;
+            border: 1px solid transparent;
+            transition: background0.18s cubic-bezier(.2,.7,.3,1), color0.18s, transform0.18s cubic-bezier(.2,.7,.3,1), border-color0.18s;
+        }
+        .cal-day::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+            background: var(--accent);
+            opacity: 0;
+            transform: scale(0.55);
+            transition: opacity0.22s cubic-bezier(.2,.7,.3,1), transform0.26s cubic-bezier(.2,.7,.3,1);
+            z-index: 0;
+        }
+        .cal-day span {
+            position: relative;
+            z-index: 1;
+            transition: color0.18s;
+        }
+        .cal-day:hover {
+            background: transparent;
+            transform: translateY(-2px) scale(1.04);
+            border-color: #4a4f6e;
+        }
+        .cal-day:hover::before { opacity:0.2; transform: scale(1); }
+        .cal-day.selected {
+            color: #1a1d2e;
+            font-weight: bold;
+            border-color: var(--accent);
+        }
+        .cal-day.selected::before { opacity:1; transform: scale(1); }
+        .cal-day.other-month { color: #5a5f6e; }
+        .cal-day.other-month::before { background: #3a3d52; opacity:0.25; }
+        .cal-day.today {
+            outline: 1px solid var(--accent);
+            outline-offset: -1px;
+        }
+        .cal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top:0.8rem;
+        }
+        .cal-selected {
+            font-size:0.8rem;
+            color: var(--muted);
+            background: #20243a;
+            padding:0.3rem0.7rem;
+            border-radius:999px;
+        }
+        .cal-today {
+            background: transparent;
+            border: 1px solid #33384e;
+            color: var(--accent);
+            padding:0.35rem0.9rem;
+            border-radius:999px;
+            cursor: pointer;
+            font-size:0.85rem;
+            transition: background0.18s, transform0.15s;
+        }
+        .cal-today:hover { background: #2a2d3e; transform: translateY(-1px); }
+
+        /* Year picker — плавная панель */
+        .yp-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8,10,18,0.55);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index:1000;
+            animation: ypFadeIn0.22s ease-out;
+        }
+        @keyframes ypFadeIn {
+            from { opacity:0; }
+            to { opacity:1; }
+        }
+        .yp-box {
+            background: var(--card);
+            border: 1px solid #33384e;
+            border-radius: 16px;
+            padding:1rem0.8rem;
+            width: min(320px, 92vw);
+            box-shadow: 024px 60px rgba(0,0,0,0.6);
+            animation: ypSlideUp0.28s cubic-bezier(.2,.7,.3,1);
+        }
+        @keyframes ypSlideUp {
+            from { opacity:0; transform: translateY(12px) scale(0.97); }
+            to { opacity:1; transform: translateY(0) scale(1); }
+        }
+        .yp-title {
+            color: var(--accent);
+            font-weight: bold;
+            font-size:1rem;
+            margin-bottom:0.6rem;
+            text-align: center;
+        }
+        .yp-close {
+            position: absolute;
+            top:0.6rem;
+            right:0.7rem;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size:1.1rem;
+            cursor: pointer;
+            width:2rem;
+            height:2rem;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: background0.15s;
+        }
+        .yp-close:hover { background: #2a2d3e; color: var(--text); }
+        .yp-list {
+            max-height:300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap:0.3rem;
+            scrollbar-width: thin;
+        }
+        .yp-item {
+            padding:0.45rem0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            color: var(--text);
+            background: transparent;
+            border: 1px solid transparent;
+            transition: background0.16s, transform0.15s, border-color0.16s;
+        }
+        .yp-item:hover {
+            background: #2a2d3e;
+            transform: translateX(2px);
+            border-color: #4a4f6e;
+        }
+        .yp-item:focus-visible { outline: 1px solid var(--accent); outline-offset:1px; }
+
+        @media (max-width: 600px) {
+            h1 { font-size:1.5rem; }
+            nav { gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>✦ Предсказания ✦</h1>
+        <p>Астрологический профиль, запрос и ответ по вашим данным</p>
+    </header>
+
+    <a class="back-home" href="index.html">← На главную</a>
+
+    <main>
+        <section id="profile">
+            <h2>Ваш астрологический профиль</h2>
+            <div class="card">
+                <label>Дата рождения</label>
+                <div class="win-calendar" id="winCalendar">
+                    <div class="cal-header">
+                        <button class="cal-nav" id="calPrev">‹</button>
+                        <span class="cal-title" id="calTitle">Декабрь2026</span>
+                        <button class="cal-nav" id="calNext">›</button>
+                    </div>
+                    <div class="cal-weekdays">
+                        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                    </div>
+                    <div class="cal-days" id="calDays"></div>
+                    <div class="cal-footer">
+                        <span class="cal-selected" id="calSelected">Выбрано: —</span>
+                        <button class="cal-today" id="calToday">Сегодня</button>
+                    </div>
+                </div>
+                <input type="hidden" id="birthdate" value="">
+
+                <label for="zodiac">Знак зодиака (основной)</label>
+                <select id="zodiac">
+                    <option value="">— выберите —</option>
+                    <option>Овен</option><option>Телец</option><option>Близнецы</option>
+                    <option>Рак</option><option>Лев</option><option>Дева</option>
+                    <option>Весы</option><option>Скорпион</option><option>Стрелец</option>
+                    <option>Козерог</option><option>Водолей</option><option>Рыбы</option>
+                </select>
+
+                <label for="moonSign">Лунный знак (если знаете)</label>
+                <select id="moonSign">
+                    <option value="">— не знаю —</option>
+                    <option>Овен</option><option>Телец</option><option>Близнецы</option>
+                    <option>Рак</option><option>Лев</option><option>Дева</option>
+                    <option>Весы</option><option>Скорпион</option><option>Стрелец</option>
+                    <option>Козерог</option><option>Водолей</option><option>Рыбы</option>
+                </select>
+
+                <label for="risingSign">Асцендент (если знаете)</label>
+                <select id="risingSign">
+                    <option value="">— не знаю —</option>
+                    <option>Овен</option><option>Телец</option><option>Близнецы</option>
+                    <option>Рак</option><option>Лев</option><option>Дева</option>
+                    <option>Весы</option><option>Скорпион</option><option>Стрелец</option>
+                    <option>Козерог</option><option>Водолей</option><option>Рыбы</option>
+                </select>
+
+                <div id="profilePills" style="margin-top:1rem;"></div>
+            </div>
+        </section>
+
+        <section id="request">
+            <h2>Ваш запрос</h2>
+            <div class="card">
+                <label for="query">Опишите ситуацию или вопрос — о работе, отношениях, решении, дне.</label>
+                <input type="text" id="query" placeholder="Например: «Мне предложили новую должность, но нужно переехать. Как поступить?»">
+
+                <button class="btn" id="generateBtn" onclick="generateAnswer()">✦ Получить совет ✦</button>
+                <div class="loader" id="loader">Звёзды читают ваш запрос…</div>
+            </div>
+        </section>
+
+        <section id="answer">
+            <h2>Ответ</h2>
+            <div class="card">
+                <div class="result-box" id="resultBox"></div>
+                <div id="emptyHint" style="color:var(--muted);">Заполните профиль и запрос, затем нажмите «Получить совет».</div>
+            </div>
+        </section>
+
+        <section id="tarot">
+            <h2>Карта дня</h2>
+            <div class="card" style="text-align:center;">
+                <p style="color:var(--muted);">Одна карта — на текущий день.</p>
+                <button class="btn" onclick="drawDailyCard()">✦ Вытянуть карту ✦</button>
+                <div id="dailyCard" style="margin-top:1.2rem;"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Для размышления и самопознания. Не медицинская, юридическая или финансовая рекомендация.</p>
+    </footer>
+
+    <script>
+        // ---------- Данные ----------
+        const ZODIAC_TRAITS = {
+            Овен: "инициатива, прямота, риск",
+            Телец: "терпение, ресурс, устойчивость",
+            Близнецы: "связи, слово, гибкость",
+            Рак: "забота, дом, память",
+            Лев: "свет, щедрость, сцена",
+            Дева: "мера, деталь, порядок",
+            Весы: "выбор, союз, равновесие",
+            Скорпион: "глубина, правда, тень",
+            Стрелец: "горизонт, смысл, дорога",
+            Козерог: "структура, гора, время",
+            Водолей: "идея, будущее, свобода",
+            Рыбы: "сон, граница, сострадание"
+        };
+
+        const MOON_TRAITS = {
+            Овен: "эмоции вспыхивают — и гаснут. Действуйте сразу.",
+            Телец: "эмоции ищут тепло и опору. Одно дело до конца.",
+            Близнецы: "эмоции проговариваются. Запишите — и отпустите.",
+            Рак: "эмоции — как прилив. Вечером — свеча у окна.",
+            Лев: "эмоции хотят быть увиденными. Светите без зрителей.",
+            Дева: "эмоции в деталях. Исправьте одну мелочь.",
+            Весы: "эмоции качаются. Выберите одно, отпустите второе.",
+            Скорпион: "эмоции — до дна. Правда не угроза.",
+            Стрелец: "эмоции — в дорогу. Один шаг по земле.",
+            Козерог: "эмоции — в камень. Сегодня — камень, завтра — уступ.",
+            Водолей: "эмоции — молния. Запишите, пока не погасла.",
+            Рыбы: "эмоции — сон. Доверяйте сну, проверяйте утро."
+        };
+
+        const MAJOR_ARCANA = [
+            { name: "0 — Дурак", meaning: "Начало, доверие, шаг в неизвестность." },
+            { name: "I — Маг", meaning: "Воля, мастерство, все инструменты уже в руках." },
+            { name: "II — Жрица", meaning: "Интуиция, тайна, слушай внутренний голос." },
+            { name: "III — Императрица", meaning: "Плодородие, забота, рост и изобилие." },
+            { name: "IV — Император", meaning: "Структура, границы, опора и порядок." },
+            { name: "V — Иерофант", meaning: "Традиция, наставник, смысл и передача." },
+            { name: "VI — Влюблённые", meaning: "Выбор, союз, согласие сердца и разума." },
+            { name: "VII — Колесница", meaning: "Движение, победа, собранная воля." },
+            { name: "VIII — Сила", meaning: "Мягкая сила, терпение, приручение зверя." },
+            { name: "IX — Отшельник", meaning: "Уединение, поиск, внутренний свет." },
+            { name: "X — Колесо Фортуны", meaning: "Поворот, цикл, принятие перемен." },
+            { name: "XI — Справедливость", meaning: "Причина и следствие, честный счёт." },
+            { name: "XII — Повешенный", meaning: "Пауза, иной взгляд, жертва ради ясности." },
+            { name: "XIII — Смерть", meaning: "Завершение, освобождение, конец цикла." },
+            { name: "XIV — Умеренность", meaning: "Мера, алхимия, золотая середина." },
+            { name: "XV — Дьявол", meaning: "Тень, привязанность, цепи, которые мы выбираем." },
+            { name: "XVI — Башня", meaning: "Разрушение ложного, внезапная правда." },
+            { name: "XVII — Звезда", meaning: "Надежда, исцеление, тихий свет после бури." },
+            { name: "XVIII — Луна", meaning: "Сны, тревога, путь сквозь туман." },
+            { name: "XIX — Солнце", meaning: "Радость, ясность, тепло и успех." },
+            { name: "XX — Суд", meaning: "Пробуждение, призыв, освобождение от старого." },
+            { name: "XXI — Мир", meaning: "Завершённость, целостность, танец в центре." }
+        ];
+
+        // ---------- Календарь (рабочий) ----------
+        let calYear =2026;
+        let calMonth = 11; // 0-based: 11 = декабрь
+        let selectedDay = null;
+        const MIN_YEAR =1900;
+        const MAX_YEAR = new Date().getFullYear(); // 2026
+        const MIN_AGE_YEARS = 18;
+
+        const MONTHS_RU = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+        const WEEKDAYS_RU = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+
+        function pad(n) { return String(n).padStart(2, "0"); }
+
+        // Проверка «18+» по дате рождения (по годам, без учёта дня — достаточно для UX)
+        function isAdult(dateStr) {
+            if (!dateStr) return false;
+            const [y, m, d] = dateStr.split("-").map(Number);
+            const now = new Date();
+            const nowYear = now.getFullYear();
+            const age = nowYear - y;
+            if (age < MIN_AGE_YEARS) return false;
+            if (age === MIN_AGE_YEARS) {
+                const bdayThisYear = new Date(nowYear, m - 1, d);
+                if (now < bdayThisYear) return false;
+            }
+            return true;
+        }
+
+        function openYearPicker() {
+            const overlay = document.createElement('div');
+            overlay.className = 'yp-overlay';
+            const box = document.createElement('div');
+            box.className = 'yp-box';
+            const title = document.createElement('div');
+            title.className = 'yp-title';
+            title.textContent = 'Выберите год (1900–' + MAX_YEAR + ')';
+            const close = document.createElement('button');
+            close.className = 'yp-close';
+            close.textContent = '✕';
+            close.onclick = () => overlay.remove();
+
+            const list = document.createElement('div');
+            list.className = 'yp-list';
+            for (let y = MAX_YEAR; y >= MIN_YEAR; y--) {
+                const item = document.createElement('div');
+                item.className = 'yp-item';
+                item.textContent = y;
+                item.tabIndex = 0;
+                item.addEventListener('click', () => {
+                    calYear = y;
+                    renderCalendar();
+                    overlay.remove();
+                });
+                item.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); }
+                });
+                list.appendChild(item);
+            }
+
+            box.appendChild(title);
+            box.appendChild(close);
+            box.appendChild(list);
+            overlay.appendChild(box);
+            document.body.appendChild(overlay);
+            const active = list.querySelector('.yp-item');
+            if (active) active.focus();
+        }
+
+        function renderCalendar() {
+            const title = document.getElementById('calTitle');
+            title.textContent = `${MONTHS_RU[calMonth]} ${calYear}`;
+            title.style.cursor = 'pointer';
+            title.title = 'Кликните, чтобы выбрать год (1900–' + MAX_YEAR + ')';
+            title.onclick = openYearPicker;
+
+            const grid = document.getElementById('calDays');
+            grid.innerHTML = '';
+
+            const firstOfMonth = new Date(calYear, calMonth, 1);
+            const startOffset = (firstOfMonth.getDay() + 6) % 7;
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const today = new Date();
+            const todayStr = `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+
+            for (let i = 0; i < startOffset; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cal-day other-month';
+                cell.innerHTML = '<span></span>';
+                grid.appendChild(cell);
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const cell = document.createElement('div');
+                cell.className = 'cal-day';
+                const y = calYear, m = calMonth + 1, dayStr = `${y}-${pad(m)}-${pad(d)}`;
+                if (dayStr === todayStr) cell.classList.add('today');
+                if (selectedDay === dayStr) cell.classList.add('selected');
+
+                const span = document.createElement('span');
+                span.textContent = d;
+                cell.appendChild(span);
+
+                cell.addEventListener('click', () => {
+                    selectedDay = dayStr;
+                    document.getElementById('birthdate').value = dayStr;
+                    document.getElementById('calSelected').textContent = `Выбрано: ${dayStr}`;
+                    renderCalendar();
+                });
+
+                grid.appendChild(cell);
+            }
+        }
+
+        document.getElementById('calPrev').addEventListener('click', () => {
+            calMonth--;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            if (calYear < MIN_YEAR) { calYear = MIN_YEAR; calMonth = 0; }
+            renderCalendar();
+        });
+        document.getElementById('calNext').addEventListener('click', () => {
+            calMonth++;
+            if (calMonth >11) { calMonth = 0; calYear++; }
+            if (calYear > MAX_YEAR) { calYear = MAX_YEAR; calMonth = 11; }
+            renderCalendar();
+        });
+        document.getElementById('calToday').addEventListener('click', () => {
+            const now = new Date();
+            calYear = now.getFullYear();
+            calMonth = now.getMonth();
+            selectedDay = `${calYear}-${pad(calMonth+1)}-${pad(now.getDate())}`;
+            document.getElementById('birthdate').value = selectedDay;
+            document.getElementById('calSelected').textContent = `Выбрано: ${selectedDay}`;
+            renderCalendar();
+        });
+
+        // ---------- Профиль ----------
+        function updateProfilePills() {
+            const z = document.getElementById('zodiac').value;
+            const m = document.getElementById('moonSign').value;
+            const r = document.getElementById('risingSign').value;
+            const wrap = document.getElementById('profilePills');
+            wrap.innerHTML = '';
+            if (z) wrap.innerHTML += `<span class="profile-pill">☉ ${z}</span>`;
+            if (m) wrap.innerHTML += `<span class="profile-pill">☽ ${m}</span>`;
+            if (r) wrap.innerHTML += `<span class="profile-pill">↑ ${r}</span>`;
+        }
+        document.getElementById('zodiac').addEventListener('change', updateProfilePills);
+        document.getElementById('moonSign').addEventListener('change', updateProfilePills);
+        document.getElementById('risingSign').addEventListener('change', updateProfilePills);
+
+        // ---------- Ответ ----------
+        // ---------- Данные для разбора ----------
+        const SIGN_DATA = {
+            'Овен':     { el: 'Огонь', mod: 'кардинальный', strength: 'прямота и инициатива', shadow: 'импульсивность', need: 'движение' },
+            'Телец':    { el: 'Земля', mod: 'фиксированный', strength: 'устойчивость и опора', shadow: 'упрямство', need: 'стабильность' },
+            'Близнецы': { el: 'Воздух', mod: 'мутабельный', strength: 'гибкость и речь', shadow: 'разбросанность', need: 'информация' },
+            'Рак':      { el: 'Вода', mod: 'кардинальный', strength: 'чувство и забота', shadow: 'обидчивость', need: 'безопасность' },
+            'Лев':      { el: 'Огонь', mod: 'фиксированный', strength: 'щедрость и воля', shadow: 'гордыня', need: 'признание' },
+            'Дева':     { el: 'Земля', mod: 'мутабельный', strength: 'точность и порядок', shadow: 'придирчивость', need: 'ясность' },
+            'Весы':     { el: 'Воздух', mod: 'кардинальный', strength: 'такт и равновесие', shadow: 'нерешительность', need: 'партнёрство' },
+            'Скорпион': { el: 'Вода', mod: 'фиксированный', strength: 'глубина и воля', shadow: 'подозрительность', need: 'правда' },
+            'Стрелец':  { el: 'Огонь', mod: 'мутабельный', strength: 'размах и смысл', shadow: 'поспешность', need: 'горизонт' },
+            'Козерог':  { el: 'Земля', mod: 'кардинальный', strength: 'терпение и структура', shadow: 'жёсткость', need: 'результат' },
+            'Водолей':  { el: 'Воздух', mod: 'фиксированный', strength: 'независимость и идея', shadow: 'отстранённость', need: 'свобода' },
+            'Рыбы':     { el: 'Вода', mod: 'мутабельный', strength: 'чутьё и сострадание', shadow: 'уход в туман', need: 'тишина' }
+        };
+
+        const ELEMENT_LINE = {
+            'Огонь': 'Вам легче действовать, чем ждать: решение приходит в движении, а не в размышлении.',
+            'Земля': 'Вам важно опираться на факты и ресурс: шаг делается, когда под ним есть твёрдая почва.',
+            'Воздух': 'Вам помогает разговор и ясная формулировка: пока мысль не названа, решения нет.',
+            'Вода': 'Ваш ответ приходит через чувство: сначала нужно понять, что вы ощущаете, и только потом — что делать.'
+        };
+
+        const MOD_LINE = {
+            'кардинальный': 'Ваш ритм — начинать: вам проще сделать первый шаг, чем тянуть длинный процесс.',
+            'фиксированный': 'Ваш ритм — держать: вам важнее не начать, а не сойти с выбранного курса.',
+            'мутабельный': 'Ваш ритм — подстраиваться: вы сильны там, где нужно менять тактику на ходу.'
+        };
+
+        const LIFE_PATH = {
+            1: 'самостоятельность и первый шаг',
+            2: 'партнёрство и умение договариваться',
+            3: 'выражение и лёгкость',
+            4: 'структура и надёжность',
+            5: 'свобода и перемены',
+            6: 'забота и ответственность',
+            7: 'анализ и уединение',
+            8: 'результат и власть',
+            9: 'завершение и отпускание',
+            11: 'интуиция и вдохновение',
+            22: 'большая стройка и терпение'
+        };
+
+        const MOON_PHASES = [
+            { name: 'Новолуние', advice: 'самое время обозначить намерение и записать его одним предложением.' },
+            { name: 'Растущий серп', advice: 'начинайте осторожно: первый шаг важнее размаха.' },
+            { name: 'Первая четверть', advice: 'пора действовать — сомнения уже мало что дают.' },
+            { name: 'Растущая луна', advice: 'вкладывайтесь и просите поддержки: силы прибывают.' },
+            { name: 'Полнолуние', advice: 'всё выходит на поверхность — завершайте и отпускайте.' },
+            { name: 'Убывающая луна', advice: 'чистите лишнее и закрывайте старые долги.' },
+            { name: 'Последняя четверть', advice: 'время выводов: что сработало, а что пора убрать.' },
+            { name: 'Убывающий серп', advice: 'отдыхайте и не начинайте нового.' }
+        ];
+
+        const CARD_BIAS = [
+            'start', 'act', 'listen', 'nurture', 'structure', 'ask', 'choose', 'act', 'patience', 'listen',
+            'accept', 'balance', 'listen', 'release', 'balance', 'caution', 'rebuild', 'trust', 'caution', 'act',
+            'decide', 'finish'
+        ];
+
+        const BIAS_LINE = {
+            start: 'Карта говорит о начале: сейчас важнее сделать первый шаг, чем просчитать всё.',
+            act: 'Карта склоняет к действию — не откладывайте дальше нескольких дней.',
+            listen: 'Карта просит тишины: ответ уже есть внутри, ему нужна пауза.',
+            nurture: 'Карта напоминает о заботе: сначала поддержите себя, потом других.',
+            structure: 'Карта требует порядка: распишите шаги и сроки, иначе решение расплывётся.',
+            ask: 'Карта советует спросить: найдите человека, который уже проходил этот путь.',
+            choose: 'Карта ставит выбор: отказ от одного варианта и есть решение.',
+            patience: 'Карта просит выдержки: сила здесь не в рывке, а в терпении.',
+            accept: 'Карта говорит о принятии: часть ситуации изменить нельзя, и это не поражение.',
+            balance: 'Карта просит меры: крайности сейчас дороже, чем кажется.',
+            caution: 'Карта предупреждает: у ситуации есть скрытая цена — проверьте условия дважды.',
+            rebuild: 'Карта говорит о переломе: старое не починить, его нужно перестроить.',
+            trust: 'Карта даёт надежду: путь есть, но он требует доверия к процессу.',
+            decide: 'Карта призывает решить: откладывание уже стало решением.',
+            finish: 'Карта говорит о завершении: доведите до конца, прежде чем брать новое.'
+        };
+
+        const SUN_CUTS = [
+            [1, 20, 'Водолей'], [2, 19, 'Рыбы'], [3, 21, 'Овен'],
+            [4, 20, 'Телец'], [5, 21, 'Близнецы'], [6, 21, 'Рак'],
+            [7, 23, 'Лев'], [8, 23, 'Дева'], [9, 23, 'Весы'],
+            [10, 23, 'Скорпион'], [11, 22, 'Стрелец'], [12, 22, 'Козерог']
+        ];
+
+        function sunSignOf(month, day) {
+            let sign = 'Козерог';
+            for (let i = 0; i < SUN_CUTS.length; i++) {
+                const c = SUN_CUTS[i];
+                if (month > c[0] || (month === c[0] && day >= c[1])) sign = c[2];
+                else break;
+            }
+            return sign;
+        }
+
+        function reduceNum(n) {
+            while (n > 9 && n !== 11 && n !== 22) {
+                n = String(n).split('').reduce(function (a, c) { return a + Number(c); }, 0);
+            }
+            return n;
+        }
+
+        function lifePathOf(bd) {
+            const digits = bd.replace(/-/g, '').split('').map(Number);
+            return reduceNum(digits.reduce(function (a, c) { return a + c; }, 0));
+        }
+
+        function moonPhaseOf(date) {
+            const SYN = 29.530588853;
+            const known = Date.UTC(2000, 0, 6, 18, 14);
+            const days = (date.getTime() - known) / 86400000;
+            const pos = ((days % SYN) + SYN) % SYN;
+            const idx = Math.floor((pos / SYN) * 8) % 8;
+            const illum = Math.round((1 - Math.cos((2 * Math.PI * pos) / SYN)) / 2 * 100);
+            return { name: MOON_PHASES[idx].name, advice: MOON_PHASES[idx].advice, illum: illum };
+        }
+
+        function hashStr(s) {
+            let h = 2166136261;
+            for (let i = 0; i < s.length; i++) {
+                h ^= s.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return Math.abs(h);
+        }
+
+        function shorten(s, n) {
+            if (s.length <= n) return s;
+            return s.slice(0, n).trim() + '…';
+        }
+
+        function buildProfile() {
+            const selected = document.getElementById('zodiac').value;
+            const moon = document.getElementById('moonSign').value;
+            const rising = document.getElementById('risingSign').value;
+            const bd = document.getElementById('birthdate').value;
+            let sign = selected || '';
+            let note = '';
+            let birth = null;
+
+            if (bd) {
+                const parts = bd.split('-').map(Number);
+                birth = { y: parts[0], m: parts[1], d: parts[2] };
+                const byDate = sunSignOf(birth.m, birth.d);
+                if (sign && sign !== byDate) {
+                    note = 'Вы указали ' + sign + ', но по дате рождения это ' + byDate + ' — опираюсь на дату.';
+                }
+                sign = byDate;
+            }
+            if (!sign) return null;
+            return { sign: sign, moon: moon, rising: rising, bd: bd, birth: birth, note: note };
+        }
+
+        function extractOptions(raw) {
+            const parts = raw.split(/\s+или\s+/i);
+            if (parts.length < 2) return null;
+
+            function clean(s) {
+                s = s.replace(/[«»"'()]/g, ' ').trim();
+                const tail = s.split(/[,.!?;:]/).filter(Boolean);
+                return tail.length ? tail[tail.length - 1].trim() : '';
+            }
+
+            let a = clean(parts[0]);
+            let b = clean(parts[1].split(/[,.!?;:]/)[0] || parts[1]);
+
+            const cut = function (s) { return s.length > 45 ? s.slice(0, 45).trim() + '…' : s; };
+            a = cut(a);
+            b = cut(b);
+            if (!a || !b) return null;
+            return { a: a, b: b };
+        }
+
+        function analyzeQuery(raw) {
+            const q = raw.toLowerCase().replace(/ё/g, 'е');
+            const topics = [
+                ['health', /(здоров|болит|болезн|врач|самочувств|анализ|температур)/],
+                ['conflict', /(ссор|конфликт|обид|поссор|спор|враг|напряж|претенз)/],
+                ['love', /(любов|отношен|партн|расставан|свидан|брак|развод|семь|влюб|муж|жен)/],
+                ['work', /(работ|должност|карьер|офис|начальн|проект|увол|собеседован|коллег|стажиров)/],
+                ['money', /(деньг|финанс|оплат|долг|зарплат|кредит|ипотек|доход|накоплен|инвестиц)/],
+                ['move', /(переезд|перебрат|переехат|город|стран|квартир|жиль|аренд)/],
+                ['study', /(учеб|экзамен|школ|универ|курс|обучен|учит|диплом)/]
+            ];
+
+            let topic = 'general';
+            for (let i = 0; i < topics.length; i++) {
+                if (topics[i][1].test(q)) { topic = topics[i][0]; break; }
+            }
+
+            return {
+                topic: topic,
+                options: /\sили\s/.test(q) ? extractOptions(raw) : null,
+                negated: /(не хочу|не могу|не буду|боюсь|страшно|не уверен|сомнева|не получается)/.test(q),
+                urgent: /(срочно|сегодня|завтра|сейчас|на днях|немедленно)/.test(q),
+                words: raw.trim().split(/\s+/).filter(function (w) { return w.length > 1; }).length
+            };
+        }
+
+        const TOPICS = {
+            work: {
+                frame: 'Вопрос о работе — это вопрос цены: что вы получаете и чем за это платите.',
+                steps: [
+                    'Выпишите в две колонки: что даёт текущее место и что даст новое — деньги, время, силы, рост.',
+                    'Проверьте условия на бумаге: обязанности, сроки, оплата. Устные обещания не считаются.',
+                    'Спросите себя, что через год будет жалко упустить, — и действуйте от этого ответа.'
+                ],
+                avoid: 'Не соглашайтесь в день усталости и не решайте из страха остаться без места.'
+            },
+            money: {
+                frame: 'Деньги — это про запас и свободу, а не про самооценку.',
+                steps: [
+                    'Посчитайте реальные цифры: доход, обязательные расходы, подушка хотя бы на три месяца.',
+                    'Отделите желание от необходимости: что изменится, если подождать месяц.',
+                    'Не подписывайте обязательств, где цена известна, а выгода — нет.'
+                ],
+                avoid: 'Не берите деньги под давлением и не путайте «хочу» с «надо».'
+            },
+            love: {
+                frame: 'Отношения — это не слияние, а договор двух ритмов: у каждого свой темп.',
+                steps: [
+                    'Сформулируйте, что вы хотите от этих отношений, — одним предложением, без «чтобы он понял».',
+                    'Скажите это прямо и спросите, что человек думает; слушайте ответ, а не свою реплику.',
+                    'Договоритесь о конкретном шаге на неделю, а не о «всё будет иначе».'
+                ],
+                avoid: 'Не пытайтесь угадать чужие мысли и не решайте за другого.'
+            },
+            move: {
+                frame: 'Переезд — это не только смена стен, но и смена ритма, людей и опоры.',
+                steps: [
+                    'Сравните два сценария по бытовым деталям: работа, жильё, дорога, деньги на переезд.',
+                    'Если есть возможность, поживите там коротко: впечатление часто расходится с ожиданием.',
+                    'Оставьте путь назад: договор на срок, а не «навсегда».'
+                ],
+                avoid: 'Не переезжайте, чтобы убежать от проблемы: она обычно едет следом.'
+            },
+            study: {
+                frame: 'Учёба — это вложение времени, у которого есть отдача, но не сразу.',
+                steps: [
+                    'Сформулируйте, какой навык вы получите и как проверите, что он появился.',
+                    'Посчитайте время в неделю — честно, вместе с дорогой и усталостью.',
+                    'Начните с малого шага: один курс, один экзамен, а не «вся жизнь заново».'
+                ],
+                avoid: 'Не покупайте обучение из тревоги и не путайте процесс с результатом.'
+            },
+            conflict: {
+                frame: 'Конфликт — это не всегда про правоту; часто он про невысказанное.',
+                steps: [
+                    'Отделите факт от оценки: что произошло и что вы об этом думаете.',
+                    'Скажите о своём состоянии, а не о чужом характере: «мне важно», «мне обидно».',
+                    'Предложите конкретный выход и назначьте разговор, а не обмен сообщениями.'
+                ],
+                avoid: 'Не выясняйте отношения в переписке и не копите до взрыва.'
+            },
+            health: {
+                frame: 'Вопросы здоровья — та область, где звёзды не заменяют врача.',
+                steps: [
+                    'Зафиксируйте симптомы и запишитесь к специалисту — это единственный надёжный шаг.',
+                    'Не меняйте лечение и дозировки самостоятельно.',
+                    'Отдых и режим — то, что вы можете сделать уже сегодня.'
+                ],
+                avoid: 'Не откладывайте визит к врачу и не ищите диагноз в картах.'
+            },
+            general: {
+                frame: 'Ваш вопрос — про выбор и время: что важно сейчас, а что можно отложить.',
+                steps: [
+                    'Назовите решение одним предложением и проверьте, действительно ли это ваше желание.',
+                    'Определите минимальный шаг, который можно сделать за три дня.',
+                    'Назначьте дату, когда вернётесь к вопросу, чтобы он не висел бесконечно.'
+                ],
+                avoid: 'Не пытайтесь решить всё сразу и не ждите идеального момента.'
+            }
+        };
+
+        function composeAnswer(prof, query, q) {
+            const info = SIGN_DATA[prof.sign] || { el: 'Воздух', mod: 'мутабельный', strength: 'гибкость', shadow: 'сомнения', need: 'ясность' };
+            const seed = hashStr((prof.bd || '') + '|' + prof.sign + '|' + prof.moon + '|' + prof.rising + '|' + query.toLowerCase());
+            const cardIdx = seed % MAJOR_ARCANA.length;
+            const card = MAJOR_ARCANA[cardIdx];
+            const bias = CARD_BIAS[cardIdx] || 'balance';
+            const topic = TOPICS[q.topic] || TOPICS.general;
+            const mph = moonPhaseOf(new Date());
+            const lp = prof.bd ? lifePathOf(prof.bd) : null;
+
+            const out = [];
+            out.push('✦ Разбор по вашим данным ✦');
+            out.push('');
+            out.push('Ваш вопрос: «' + shorten(query, 170) + '»');
+            out.push('');
+            out.push('— Ваши данные —');
+            if (prof.bd) {
+                out.push('• ' + prof.bd + ' — ' + prof.sign + ', стихия ' + info.el + ', ' + info.mod + ' тип');
+            } else {
+                out.push('• ' + prof.sign + ', стихия ' + info.el + ', ' + info.mod + ' тип');
+            }
+            if (lp) out.push('• Число пути: ' + lp + ' — ' + (LIFE_PATH[lp] || 'свой ритм'));
+            if (prof.moon) out.push('• Луна в ' + prof.moon + ': ' + (MOON_TRAITS[prof.moon] || ''));
+            if (prof.rising) out.push('• Асцендент ' + prof.rising + ': снаружи вы читаетесь как ' + (ZODIAC_TRAITS[prof.rising] || 'спокойный человек'));
+            if (prof.note) out.push('• ' + prof.note);
+            out.push('');
+            out.push('— Карта разбора —');
+            out.push(card.name);
+            out.push(card.meaning);
+            out.push(BIAS_LINE[bias] || '');
+            out.push('');
+            out.push('— Что это значит для вашего вопроса —');
+            out.push(topic.frame);
+            out.push(ELEMENT_LINE[info.el] || '');
+            out.push(MOD_LINE[info.mod] || '');
+            if (q.options) {
+                out.push('Перед вами два пути: «' + q.options.a + '» и «' + q.options.b + '». Сравнивайте не «что лучше вообще», а цену: где вы быстрее восстановите силы и меньше потеряете.');
+            }
+            if (q.negated) {
+                out.push('В запросе слышно сопротивление — и это тоже данные. Оттолкнитесь от того, чего вы точно не хотите, и поищите третий вариант.');
+            }
+            if (q.urgent) {
+                out.push('Вы торопитесь. Спешка добавляет риска: сделайте один короткий шаг, но не подписывайте ничего «на эмоциях».');
+            }
+            out.push('');
+            out.push('— Как поступить —');
+            for (let i = 0; i < topic.steps.length; i++) {
+                out.push((i + 1) + '. ' + topic.steps[i]);
+            }
+            out.push((topic.steps.length + 1) + '. Опора для вас — ' + info.need + '; сильная сторона — ' + info.strength + '.');
+            out.push('');
+            out.push('— Чего избегать —');
+            out.push(topic.avoid + ' Теневая черта вашего знака — ' + info.shadow + ': сегодня она может подтолкнуть к неверному решению.');
+            if (q.topic === 'health') {
+                out.push('Это не медицинская рекомендация: при симптомах нужен врач, а не карты.');
+            }
+            out.push('');
+            out.push('— Время —');
+            out.push('Луна сегодня — ' + mph.name + ' (' + mph.illum + '%): ' + mph.advice);
+            out.push('');
+            out.push('---');
+            out.push('Разбор опирается на введённые вами данные и текст вопроса. Не является медицинской, юридической или финансовой рекомендацией.');
+            return out.join('\n');
+        }
+
+        function generateAnswer() {
+            const bd = document.getElementById('birthdate').value;
+            const resultBox = document.getElementById('resultBox');
+            const emptyHint = document.getElementById('emptyHint');
+            const loader = document.getElementById('loader');
+            const btn = document.getElementById('generateBtn');
+
+            function hint(msg) {
+                resultBox.style.display = 'none';
+                emptyHint.style.display = 'block';
+                emptyHint.textContent = msg;
+            }
+
+            if (bd && !isAdult(bd)) { hint('Сервис доступен только пользователям старше 18 лет.'); return; }
+
+            const query = document.getElementById('query').value.trim();
+            const prof = buildProfile();
+            if (!prof) { hint('Сначала укажите дату рождения или знак зодиака.'); return; }
+            if (!query) { hint('Напишите запрос — о чём вы спрашиваете звёзды?'); return; }
+
+            const q = analyzeQuery(query);
+            if (q.words < 3) {
+                hint('Слишком короткий запрос. Опишите ситуацию хотя бы одной фразой — тогда разбор будет по делу.');
+                return;
+            }
+
+            btn.disabled = true;
+            loader.style.display = 'block';
+            resultBox.style.display = 'none';
+            emptyHint.style.display = 'none';
+
+            setTimeout(function () {
+                resultBox.textContent = composeAnswer(prof, query, q);
+                resultBox.style.display = 'block';
+                loader.style.display = 'none';
+                btn.disabled = false;
+            }, 700);
+        }
+
+        // ---------- Карта дня ----------
+        function drawDailyCard() {
+            const c = MAJOR_ARCANA[Math.floor(Math.random() * MAJOR_ARCANA.length)];
+            document.getElementById('dailyCard').innerHTML =
+                `<h3 style="color:var(--accent);">${c.name}</h3><p>${c.meaning}</p>`;
+        }
+
+        // ---------- Старт ----------
+        renderCalendar();
+    </script>
+    <script src="magic.js" defer></script>
+    <script src="tarot.js" defer></script>
+    <script src="effects.js" defer></script>
+</body>
+</html>
